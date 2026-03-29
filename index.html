@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mahindra Staff Portal | Professional</title>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --m-orange: #F68B1F;
+            --m-dark: #2C2E3A;
+            --bg-light: #F8F9FB;
+            --white: #ffffff;
+            --shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+        body { background: var(--bg-light); color: var(--m-dark); padding-bottom: 80px; }
+
+        /* --- TOP HEADER --- */
+        header {
+            background: var(--m-dark);
+            color: white;
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        header h2 { font-size: 18px; letter-spacing: 1px; font-weight: 700; }
+        header span { color: var(--m-orange); }
+
+        /* --- MAIN CONTENT --- */
+        main { padding: 15px; max-width: 1200px; margin: 0 auto; }
+        .section-title { margin: 10px 0 20px 0; font-size: 20px; font-weight: 700; border-left: 5px solid var(--m-orange); padding-left: 12px; }
+
+        /* --- CAR GRID (2 COLS SIDE-BY-SIDE) --- */
+        .car-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        @media (min-width: 768px) { .car-grid { grid-template-columns: repeat(4, 1fr); } }
+
+        .car-card {
+            background: var(--white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: 0.3s;
+            cursor: pointer;
+            border: 1px solid #eee;
+            text-align: center;
+        }
+        .car-card:active { transform: scale(0.96); }
+        .car-card img { width: 100%; height: 120px; object-fit: cover; background: #f0f0f0; }
+        .car-card h4 { padding: 12px; font-size: 15px; font-weight: 700; color: var(--m-dark); }
+        .car-card p { font-size: 11px; color: var(--m-orange); font-weight: bold; padding-bottom: 12px; }
+
+        /* --- VARIANT LIST --- */
+        .variant-item {
+            background: white;
+            margin-bottom: 12px;
+            padding: 18px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid var(--m-orange);
+            box-shadow: var(--shadow);
+        }
+        .v-info h4 { font-size: 17px; margin-bottom: 4px; color: var(--m-dark); }
+        .v-info p { font-size: 13px; color: #666; }
+        .v-price { font-weight: 800; color: var(--m-orange); font-size: 16px; }
+
+        /* --- SPEC SHEET --- */
+        .spec-container { background: white; border-radius: 15px; padding: 25px; box-shadow: var(--shadow); }
+        .spec-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .spec-table tr { border-bottom: 1px solid #f0f0f0; }
+        .spec-table td { padding: 14px 5px; font-size: 14px; }
+        .spec-label { color: #777; width: 45%; }
+        .spec-value { font-weight: 700; text-align: right; color: var(--m-dark); }
+        
+        .feature-box { margin-top: 25px; }
+        .feature-tag { 
+            display: inline-block; background: #fff8f1; color: #e67e22; 
+            padding: 8px 12px; border-radius: 8px; font-size: 12px; margin: 5px;
+            border: 1px solid #ffe6cc; font-weight: 500;
+        }
+
+        /* --- ENQUIRY FORM (PROFESSIONAL BOX) --- */
+        .enquiry-container {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; color: #444; }
+        .form-group input, .form-group select, .form-group textarea { 
+            width: 100%; padding: 14px; border: 1.5px solid #e0e0e0; border-radius: 10px; 
+            outline: none; font-size: 15px; transition: 0.3s;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: var(--m-orange); }
+        .btn-submit { 
+            background: var(--m-orange); color: white; border: none; width: 100%; 
+            padding: 16px; border-radius: 12px; font-weight: 700; font-size: 16px; 
+            cursor: pointer; box-shadow: 0 4px 10px rgba(246, 139, 31, 0.3);
+        }
+        .btn-submit:active { transform: scale(0.98); }
+
+        /* --- BOTTOM NAV --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -3px 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        .nav-item { text-align: center; color: #999; text-decoration: none; cursor: pointer; flex: 1; }
+        .nav-item i { font-size: 22px; display: block; margin-bottom: 4px; }
+        .nav-item span { font-size: 11px; font-weight: 700; text-transform: uppercase; }
+        .nav-item.active { color: var(--m-orange); }
+
+        /* --- PRICE LIST --- */
+        .price-card { background: white; border-radius: 15px; overflow: hidden; box-shadow: var(--shadow); }
+        .price-table { width: 100%; border-collapse: collapse; }
+        .price-table th { background: #f8f9fa; padding: 15px; text-align: left; font-size: 13px; color: #666; }
+        .price-table td { padding: 15px; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+
+        /* --- UTILS --- */
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .back-btn { margin-bottom: 20px; color: var(--m-orange); cursor: pointer; display: inline-flex; align-items: center; font-weight: 700; gap: 8px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2>MAHINDRA <span>PORTAL</span></h2>
+        <div id="live-time" style="font-size: 12px; font-weight: 500;"></div>
+    </header>
+
+    <main>
+        <!-- PAGE 1: FLEET DASHBOARD -->
+        <div id="p-fleet" class="page active">
+            <h3 class="section-title">Vehicle Fleet</h3>
+            <div class="car-grid" id="fleet-container">
+                <!-- Cars will load here from Firebase -->
+            </div>
+        </div>
+
+        <!-- PAGE 2: VARIANTS LIST -->
+        <div id="p-variants" class="page">
+            <div class="back-btn" onclick="showPage('fleet')"><i class="fa fa-arrow-left"></i> Back to Fleet</div>
+            <h3 class="section-title" id="active-car-name">Variants</h3>
+            <div id="variants-container"></div>
+        </div>
+
+        <!-- PAGE 3: SPECIFICATIONS -->
+        <div id="p-specs" class="page">
+            <div class="back-btn" id="spec-back-btn"><i class="fa fa-arrow-left"></i> Back to Variants</div>
+            <h3 class="section-title" id="active-variant-name">Details</h3>
+            <div class="spec-container" id="spec-sheet-content"></div>
+        </div>
+
+        <!-- PAGE 4: MASTER PRICE LIST -->
+        <div id="p-prices" class="page">
+            <h3 class="section-title">Ex-Showroom Price List</h3>
+            <div class="price-card">
+                <table class="price-table">
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th>Variant</th>
+                            <th>Price</th>
+                        </tr>
+                    </thead>
+                    <tbody id="master-price-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- PAGE 5: ENQUIRY FORM (THE PROFESSIONAL DESIGN) -->
+        <div id="p-enquiry" class="page">
+            <h3 class="section-title">New Customer Enquiry</h3>
+            <div class="enquiry-container">
+                <form id="enquiry-form">
+                    <div class="form-group">
+                        <label>Customer Full Name</label>
+                        <input type="text" id="cust-name" placeholder="Enter name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="number" id="cust-phone" placeholder="Enter mobile number" required>
+                    </div>
+                    <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div>
+                            <label>Model Interested</label>
+                            <select id="enq-car" onchange="syncEnqVariants()"></select>
+                        </div>
+                        <div>
+                            <label>Variant</label>
+                            <select id="enq-var"></select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Special Notes / Remarks</label>
+                        <textarea id="cust-notes" rows="4" placeholder="Hinglish: Customer ko gadi kab chahiye? Exchange hai ya nahi?"></textarea>
+                    </div>
+                    <button type="button" class="btn-submit" onclick="submitEnquiry()">SAVE ENQUIRY</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="bottom-nav">
+        <div class="nav-item active" id="n-fleet" onclick="showPage('fleet')">
+            <i class="fa fa-car"></i><span>Fleet</span>
+        </div>
+        <div class="nav-item" id="n-prices" onclick="showPage('prices')">
+            <i class="fa fa-tags"></i><span>Prices</span>
+        </div>
+        <div class="nav-item" id="n-enquiry" onclick="showPage('enquiry')">
+            <i class="fa fa-user-edit"></i><span>Enquiry</span>
+        </div>
+    </div>
+
+    <script>
+        // --- FIREBASE CONFIGURATION ---
+        const firebaseConfig = {
+  apiKey: "AIzaSyC6wg7Rlk85jxduPyfiAjYWrOa2YkcfBy0",
+  authDomain: "guru-trading.firebaseapp.com",
+  databaseURL: "https://guru-trading-default-rtdb.firebaseio.com",
+  projectId: "guru-trading",
+  storageBucket: "guru-trading.firebasestorage.app",
+  messagingSenderId: "329577116789",
+  appId: "1:329577116789:web:d2df0ac7ba1d1e223bb43c"
+};
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        let vehiclesData = [];
+        let currentActiveCar = null;
+
+        // --- DATA SYNC ---
+        db.ref('vehicles').on('value', snap => {
+            vehiclesData = [];
+            const fleetUI = document.getElementById('fleet-container');
+            const priceUI = document.getElementById('master-price-body');
+            fleetUI.innerHTML = ''; priceUI.innerHTML = '';
+
+            snap.forEach(child => {
+                const car = { id: child.key, ...child.val() };
+                vehiclesData.push(car);
+
+                // Dashboard Grid
+                fleetUI.innerHTML += `
+                    <div class="car-card" onclick="viewVariants('${car.id}')">
+                        <img src="${car.image || 'https://via.placeholder.com/300x150?text=Mahindra'}">
+                        <h4>${car.name}</h4>
+                        <p>VIEW DETAILS</p>
+                    </div>
+                `;
+
+                // Price List Sync
+                if(car.variants) {
+                    car.variants.forEach(v => {
+                        priceUI.innerHTML += `
+                            <tr>
+                                <td><b>${car.name}</b></td>
+                                <td>${v.vName}</td>
+                                <td style="color:var(--m-orange); font-weight:700;">₹ ${v.vPrice}</td>
+                            </tr>
+                        `;
+                    });
+                }
+            });
+            populateEnqDropdowns();
+        });
+
+        // --- NAVIGATION ---
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('p-' + id).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            const activeNav = document.getElementById('n-' + id);
+            if(activeNav) activeNav.classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        // --- VEHICLE FLOW ---
+        function viewVariants(id) {
+            currentActiveCar = vehiclesData.find(c => c.id === id);
+            document.getElementById('active-car-name').innerText = currentActiveCar.name;
+            const container = document.getElementById('variants-container');
+            
+            container.innerHTML = currentActiveCar.variants.map((v, idx) => `
+                <div class="variant-item" onclick="viewSpecs(${idx})">
+                    <div class="v-info">
+                        <h4>${v.vName}</h4>
+                        <p>${v.vFuel} | ${v.vEngine} CC</p>
+                    </div>
+                    <div class="v-price">₹ ${v.vPrice}</div>
+                </div>
+            `).join('');
+            showPage('variants');
+        }
+
+        function viewSpecs(idx) {
+            const v = currentActiveCar.variants[idx];
+            document.getElementById('active-variant-name').innerText = currentActiveCar.name + " " + v.vName;
+            document.getElementById('spec-back-btn').onclick = () => viewVariants(currentActiveCar.id);
+
+            const container = document.getElementById('spec-sheet-content');
+            container.innerHTML = `
+                <table class="spec-table">
+                    <tr><td class="spec-label">Ex-Showroom Price</td><td class="spec-value" style="color:var(--m-orange)">₹ ${v.vPrice}</td></tr>
+                    <tr><td class="spec-label">Engine Capacity</td><td class="spec-value">${v.vEngine} CC</td></tr>
+                    <tr><td class="spec-label">Fuel Type</td><td class="spec-value">${v.vFuel}</td></tr>
+                    <tr><td class="spec-label">Max Power</td><td class="spec-value">${v.vPower} BHP</td></tr>
+                    <tr><td class="spec-label">Dimensions (L x W x H)</td><td class="spec-value">${v.vLen}x${v.vWid}x${v.vHeight}</td></tr>
+                </table>
+                <div class="feature-box">
+                    <h4 style="font-size:14px; margin-bottom:10px; color:#666;">Top Features (Hinglish)</h4>
+                    ${v.vFeatures ? v.vFeatures.split(',').map(f => `<span class="feature-tag">${f.trim()}</span>`).join('') : '<p>Consult manager for features</p>'}
+                </div>
+            `;
+            showPage('specs');
+        }
+
+        // --- ENQUIRY LOGIC ---
+        function populateEnqDropdowns() {
+            const sel = document.getElementById('enq-car');
+            sel.innerHTML = vehiclesData.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            syncEnqVariants();
+        }
+
+        function syncEnqVariants() {
+            const id = document.getElementById('enq-car').value;
+            const car = vehiclesData.find(c => c.id === id);
+            document.getElementById('enq-var').innerHTML = car.variants.map(v => `<option>${v.vName}</option>`).join('');
+        }
+
+        function submitEnquiry() {
+            const name = document.getElementById('cust-name').value;
+            const phone = document.getElementById('cust-phone').value;
+            
+            if(!name || !phone) return alert("Please enter Name and Phone!");
+
+            const data = {
+                customer: name,
+                phone: phone,
+                model: document.getElementById('enq-car').options[document.getElementById('enq-car').selectedIndex].text,
+                variant: document.getElementById('enq-var').value,
+                notes: document.getElementById('cust-notes').value,
+                status: "New",
+                timestamp: new Date().toLocaleString()
+            };
+
+            db.ref('enquiries').push(data).then(() => {
+                alert("SUCCESS: Enquiry saved for Manager!");
+                document.getElementById('enquiry-form').reset();
+                showPage('fleet');
+            });
+        }
+
+        // Live Clock
+        setInterval(() => { document.getElementById('live-time').innerText = new Date().toLocaleTimeString(); }, 1000);
+    </script>
+</body>
+</html>
